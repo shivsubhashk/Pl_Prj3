@@ -1,16 +1,21 @@
 package simplf; 
 
 class Environment {
+    private AssocList assocList;
+    private Environment enclosing;
     Environment() {
-        throw new UnsupportedOperationException("TODO: implement environments.");
+        this.assocList = null;
+        this.enclosing = null;
     }
 
     Environment(Environment enclosing) {
-        throw new UnsupportedOperationException("TODO: implement environments.");
+        this.assocList = null;
+        this.enclosing = enclosing;
     }
 
     Environment(AssocList assocList, Environment enclosing) {
-        throw new UnsupportedOperationException("TODO: implement environments.");
+        this.assocList = assocList;
+        this.enclosing = enclosing;
     }
 
     // Return a new version of the environment that defines the variable "name"
@@ -28,15 +33,31 @@ class Environment {
     // This should be constructed by building a new class of type AssocList whose "next"
     // reference is the previous AssocList.
     Environment define(Token varToken, String name, Object value) {
-        throw new UnsupportedOperationException("TODO: implement environments.");
+        AssocList newAssocList = new AssocList(name, value, this.assocList);
+        return new Environment(newAssocList, this.enclosing);
     }
 
     void assign(Token name, Object value) {
-        throw new UnsupportedOperationException("TODO: implement environments.");
+        for (AssocList current = this.assocList; current != null; current = current.next) {
+            if (current.name.equals(name.lexeme)) {
+                current.value = value;
+                return;
+            }
+        }
+        if (enclosing != null) {
+            enclosing.assign(name, value);
+        } else {
+            throw new RuntimeError(name, "Undefined variable '" + name.lexeme + "'.");
+        }
     }
 
     Object get(Token name) {
-        throw new UnsupportedOperationException("TODO: implement environments.");
+        for (AssocList current = this.assocList; current != null; current = current.next) {
+            if (current.name.equals(name.lexeme)) {
+                return current.value;
+            }
+        }
+         return (enclosing != null)?enclosing.get(name):new RuntimeError(name, "Undefined Variable");
     }
 }
 
